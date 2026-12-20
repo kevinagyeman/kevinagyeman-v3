@@ -7,12 +7,12 @@ import EditAsAdmin from "@/components/EditAsAdmin";
 import Links from "@/components/Links";
 import Skills from "@/components/Skills";
 import MainLayout from "@/layouts/main.astro";
-import { fetchProjects } from "@/services/project";
+import { getProjects } from "@/lib/server/data";
 import type { Seo } from "@/types/seo-type";
 import { generateSlug } from "@/utils/utils";
 
 export async function getStaticPaths() {
-	const projects = await fetchProjects();
+	const projects = await getProjects();
 
 	return projects.map((project) => ({
 		params: { slug: generateSlug(project.title) },

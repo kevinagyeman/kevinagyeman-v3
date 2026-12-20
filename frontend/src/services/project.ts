@@ -26,7 +26,7 @@ async function getErrorMessage(
 }
 
 export async function fetchProjects(): Promise<ProjectSchema[]> {
-	const response = await fetch(`${PROJECT_API_BASE_URL}/`, {
+	const response = await fetch(PROJECT_API_BASE_URL, {
 		credentials: "include",
 	});
 	if (!response.ok) {
@@ -37,7 +37,7 @@ export async function fetchProjects(): Promise<ProjectSchema[]> {
 }
 
 export async function fetchProject(id: number): Promise<ProjectSchema | null> {
-	const response = await fetch(`${PROJECT_API_BASE_URL}/${id}/`, {
+	const response = await fetch(`${PROJECT_API_BASE_URL}/${id}`, {
 		credentials: "include",
 	});
 	if (response.status === 404) {
@@ -63,7 +63,7 @@ export async function createProject(
 		}
 	}
 
-	const response = await fetch(`${PROJECT_API_BASE_URL}/`, {
+	const response = await fetch(PROJECT_API_BASE_URL, {
 		method: "POST",
 		body: formData,
 		credentials: "include",
@@ -108,7 +108,7 @@ export async function updateProject(
 		};
 	}
 
-	const response = await fetch(`${PROJECT_API_BASE_URL}/${id}/`, fetchOptions);
+	const response = await fetch(`${PROJECT_API_BASE_URL}/${id}`, fetchOptions);
 
 	if (!response.ok) {
 		const message = await getErrorMessage(response, "Failed to update project");
@@ -118,7 +118,7 @@ export async function updateProject(
 }
 
 export async function deleteProject(id: number) {
-	const response = await fetch(`${PROJECT_API_BASE_URL}/${id}/`, {
+	const response = await fetch(`${PROJECT_API_BASE_URL}/${id}`, {
 		method: "DELETE",
 		credentials: "include",
 	});

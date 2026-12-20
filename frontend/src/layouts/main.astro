@@ -11,7 +11,11 @@ import type { Seo } from "@/types/seo-type";
 const props = Astro.props as { content: Seo };
 const { content } = props;
 
-const seoImage = content.image || SEO_PLACEHOLDER_IMAGE_URL;
+// Relative URLs (e.g. /api/files/<id>) must be absolute for social previews.
+const seoImage = new URL(
+	content.image || SEO_PLACEHOLDER_IMAGE_URL,
+	Astro.site,
+).toString();
 ---
 
 <script is:inline>

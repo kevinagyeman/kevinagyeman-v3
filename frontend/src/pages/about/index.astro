@@ -6,10 +6,10 @@ import EditAsAdmin from "@/components/EditAsAdmin";
 import Links from "@/components/Links";
 import Skills from "@/components/Skills";
 import MainLayout from "@/layouts/main.astro";
-import { fetchInformation } from "@/services/information";
+import { getInformation } from "@/lib/server/data";
 import type { Seo } from "@/types/seo-type";
 
-const information = await fetchInformation();
+const information = await getInformation();
 
 const content: Seo = {
 	title: `About | ${information.first_name} ${information.last_name}`,

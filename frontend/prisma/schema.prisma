@@ -1,0 +1,70 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// Admin users allowed to log into the dashboard.
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.VarChar(150)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+/// Single-row table holding the portfolio owner's information.
+model Information {
+  id         Int     @id @default(autoincrement())
+  first_name String  @db.VarChar(255)
+  last_name  String? @db.VarChar(255)
+  role       String? @db.VarChar(255)
+  main_link  String? @db.VarChar(255)
+  email      String? @db.VarChar(254)
+  summary    String? @db.Text
+  about      String? @db.Text
+  skills     String? @db.Text
+  links      String? @db.Text
+  /// URL of the image (either /api/files/<id> or an absolute legacy URL).
+  image      String? @db.VarChar(500)
+  /// URL of the resume PDF (either /api/files/<id> or an absolute legacy URL).
+  resume     String? @db.VarChar(500)
+  location   String? @db.VarChar(255)
+
+  @@map("information")
+}
+
+model Project {
+  id                Int       @id @default(autoincrement())
+  is_published      Boolean   @default(false)
+  start_date        DateTime  @db.Date
+  end_date          DateTime? @db.Date
+  is_present_date   Boolean?
+  title             String    @db.VarChar(255)
+  description       String?   @db.Text
+  short_description String?   @db.Text
+  skills            String?   @db.Text
+  links             String?   @db.Text
+  /// URL of the image (either /api/files/<id> or an absolute legacy URL).
+  image             String?   @db.VarChar(500)
+
+  @@index([start_date])
+  @@map("projects")
+}
+
+/// Uploaded files (images, resume) stored directly in the database.
+model StoredFile {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  filename  String   @db.VarChar(255)
+  mimeType  String   @map("mime_type") @db.VarChar(100)
+  size      Int
+  data      Bytes    @db.MediumBlob
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("files")
+}

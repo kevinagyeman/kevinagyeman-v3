@@ -26,7 +26,7 @@ async function getErrorMessage(
 }
 
 export async function fetchInformation(): Promise<InformationSchema> {
-	const response = await fetch(`${INFORMATION_API_BASE_URL}/`, {
+	const response = await fetch(INFORMATION_API_BASE_URL, {
 		credentials: "include",
 	});
 	if (!response.ok) {
@@ -72,7 +72,7 @@ export async function updateInformation(
 		};
 	}
 
-	const response = await fetch(`${INFORMATION_API_BASE_URL}/`, fetchOptions);
+	const response = await fetch(INFORMATION_API_BASE_URL, fetchOptions);
 
 	if (!response.ok) {
 		const message = await getErrorMessage(
