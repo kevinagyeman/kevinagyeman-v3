@@ -1,0 +1,21 @@
+---
+interface Props {
+	start: string;
+	end?: string | null;
+	present?: boolean | null;
+	short?: boolean;
+}
+const { start, end, present, short = false } = Astro.props;
+const fmt = (s: string) =>
+	new Date(s).toLocaleDateString(
+		"en-GB",
+		short
+			? { year: "numeric", timeZone: "UTC" }
+			: { month: "short", year: "numeric", timeZone: "UTC" },
+	);
+const from = fmt(start);
+const to = present || !end ? "present" : fmt(end);
+const label = from === to ? from : `${from} – ${to}`;
+---
+
+<time datetime={start}>{label}</time>

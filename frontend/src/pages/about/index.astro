@@ -1,41 +1,59 @@
 ---
-import Description from "@/components/astro/Description.astro";
-import ShortDescription from "@/components/astro/ShortDescription.astro";
-import Title from "@/components/astro/Title.astro";
 import EditAsAdmin from "@/components/EditAsAdmin";
-import Links from "@/components/Links";
-import Skills from "@/components/Skills";
-import MainLayout from "@/layouts/main.astro";
+import LinkButtons from "@/components/site/LinkButtons.astro";
+import SiteLayout from "@/layouts/site.astro";
+import { parseList } from "@/lib/content";
 import { getInformation } from "@/lib/server/data";
 import type { Seo } from "@/types/seo-type";
 
 const information = await getInformation();
+const name = `${information.first_name} ${information.last_name ?? ""}`.trim();
+const skills = parseList(information.skills);
 
 const content: Seo = {
-	title: `About | ${information.first_name} ${information.last_name}`,
+	title: `About | ${name}`,
 	description: `${information.summary}`,
-	image: `${information.image}`,
+	image: information.image ?? undefined,
 };
 ---
 
-<MainLayout content={content}>
-  <div class="space-y-6 max-w-2xl mx-auto">
-    <EditAsAdmin href=`/admin/information` client:load />
-    <img
-      src={`${information.image}`}
-      alt="profile image"
-      class="w-full h-auto object-cover max-w-[80px] rounded-full"
-      style={{ aspectRatio: "1/1" }}
-      onerror="this.onerror=null; this.src='/cover.png';"
-    />
-    <Title content={`${information.first_name} ${information.last_name}`} />
-    <ShortDescription content={information.summary} />
-    {
-      information.skills && (
-        <Skills skillsString={information.skills} variant={"secondary"} />
-      )
-    }
-    <Description content={information.about} />
-    {information.links && <Links linksString={information.links} />}
-  </div>
-</MainLayout>
+<SiteLayout content={content}>
+	<header class="page-head">
+		<h1>{name}</h1>
+		{information.role && <p class="summary">{information.role}{information.location && `, ${information.location}`}</p>}
+		<EditAsAdmin href="/admin/information" client:idle />
+	</header>
+
+	<section class="band" aria-label="Summary" style="padding-block-start: 0">
+		<div class="about-strip">
+			{information.image && <img class="portrait" src={information.image} alt={`Portrait of ${name}`} decoding="async" fetchpriority="high" width="1000" height="1000" />}
+			<div>
+				{information.summary && <p class="lede prewrap">{information.summary}</p>}
+				<div class="actions">
+					{information.resume && <a class="ts-button" href="/resume">View resume</a>}
+					<a class="ts-button ts-button--quiet" href="/contact">Get in touch</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{
+		information.about && (
+			<section class="band band--tint" aria-labelledby="background">
+				<h2 id="background" class="band-title">Background</h2>
+				<div class="reading prewrap">{information.about}</div>
+			</section>
+		)
+	}
+
+	{
+		skills.length > 0 && (
+			<section class="band" aria-labelledby="stack">
+				<h2 id="stack" class="sr-only">What I work with</h2>
+				<p class="specimen">{skills.map((s) => <span>{s}</span>)}</p>
+				<p class="muted">The languages, frameworks and databases I use most.</p>
+				<LinkButtons links={information.links} size="md" />
+			</section>
+		)
+	}
+</SiteLayout>

@@ -1,0 +1,80 @@
+---
+/**
+ * Layout for the public pages. The admin and login keep using main.astro.
+ */
+import Analytics from "@vercel/analytics/astro";
+import SpeedInsights from "@vercel/speed-insights/astro";
+import { SEO } from "astro-seo";
+import SiteFooter from "@/components/site/SiteFooter.astro";
+import SiteHeader from "@/components/site/SiteHeader.astro";
+import { SEO_PLACEHOLDER_IMAGE_URL } from "@/constants";
+import "@/styles/global.css";
+import "@/styles/menu.css";
+import "@/styles/site.css";
+import type { Seo } from "@/types/seo-type";
+
+const { content } = Astro.props as { content: Seo };
+
+// Relative URLs (e.g. /api/files/<id>) must be absolute for social previews.
+const seoImage = new URL(
+	content.image || SEO_PLACEHOLDER_IMAGE_URL,
+	Astro.site,
+).toString();
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#f6f4f0" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0d0c0b" media="(prefers-color-scheme: dark)" />
+		<link rel="preload" href="/fonts/InstrumentSans.woff2" as="font" type="font/woff2" crossorigin />
+		<script is:inline>
+			(() => {
+				const root = document.documentElement;
+				root.classList.add("js");
+				let stored = null;
+				try {
+					stored = localStorage.getItem("theme");
+				} catch {}
+				const dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+				root.classList.toggle("dark", dark);
+			})();
+		</script>
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<SEO
+			title={content.title}
+			description={content.description}
+			openGraph={{
+				basic: {
+					title: content.title || "Kevin Agyeman",
+					type: "website",
+					image: seoImage,
+				},
+				image: { url: seoImage },
+			}}
+			twitter={{ creator: "@kevinagyeman_" }}
+			extend={{
+				link: [{ rel: "icon", href: "/favicon.svg" }],
+				meta: [
+					{ name: "twitter:image", content: seoImage },
+					{ name: "twitter:title", content: content.title },
+					{ name: "twitter:description", content: content.description },
+				],
+			}}
+		/>
+		<script src="/site/menu.js" defer is:inline></script>
+		<script src="/site/motion.js" defer is:inline></script>
+	</head>
+	<body class="site">
+		<a class="skip" href="#main">Skip to content</a>
+		<SiteHeader />
+		<main id="main">
+			<slot />
+		</main>
+		<SiteFooter />
+		<Analytics />
+		<SpeedInsights />
+	</body>
+</html>

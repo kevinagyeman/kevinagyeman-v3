@@ -1,0 +1,34 @@
+---
+import type { ApiProject } from "@/lib/server/serializers";
+import { generateSlug } from "@/utils/utils";
+import LinkButtons from "./LinkButtons.astro";
+import Tags from "./Tags.astro";
+
+interface Props {
+	project: ApiProject;
+	lead?: boolean;
+	delay?: number;
+}
+const { project: p, lead = false, delay = 0 } = Astro.props;
+const href = `/project/${generateSlug(p.title)}`;
+const year = new Date(p.start_date).getUTCFullYear();
+---
+
+<li class:list={["card", { "card--lead": lead }]} data-reveal style={`--d:${delay}`}>
+	<div class="card-media">
+		<img
+			src={p.image || "/placeholder.png"}
+			alt=""
+			loading={lead ? "eager" : "lazy"}
+			decoding="async"
+			onerror="this.onerror=null;this.src='/placeholder.png';"
+		/>
+		<span class="card-when">{year}{p.is_present_date ? " – now" : ""}</span>
+	</div>
+	<div class="card-body">
+		<h3><a href={href}>{p.title}</a></h3>
+		{p.short_description && <p>{p.short_description}</p>}
+		<Tags value={p.skills} limit={lead ? undefined : 4} />
+		<LinkButtons links={p.links} />
+	</div>
+</li>

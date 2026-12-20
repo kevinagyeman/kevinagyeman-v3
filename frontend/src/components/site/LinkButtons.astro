@@ -1,0 +1,20 @@
+---
+import { parseLinks } from "@/lib/content";
+const { links, size = "sm" } = Astro.props as {
+	links: string | null | undefined;
+	size?: "sm" | "md";
+};
+const items = parseLinks(links);
+---
+
+{
+	items.length > 0 && (
+		<div class="link-buttons">
+			{items.map((l) => (
+				<a class:list={["btn btn--line", { "btn--sm": size === "sm" }]} href={l.url} target="_blank" rel="noopener noreferrer">
+					{l.label} <span class="arrow" aria-hidden="true">↗</span>
+				</a>
+			))}
+		</div>
+	)
+}

@@ -1,23 +1,189 @@
 ---
-import Contact from "@/components/astro/Contact.astro";
-import Hero from "@/components/astro/Hero.astro";
-import ProjectsList from "@/components/astro/ProjectsList.astro";
+import EditAsAdmin from "@/components/EditAsAdmin";
+import CopyEmail from "@/components/site/CopyEmail.astro";
+import ProjectCard from "@/components/site/ProjectCard.astro";
+import ProjectLinks from "@/components/site/ProjectLinks.astro";
 import { SEO_PLACEHOLDER_IMAGE_URL } from "@/constants";
-import MainLayout from "@/layouts/main.astro";
-import { getInformation } from "@/lib/server/data";
+import SiteLayout from "@/layouts/site.astro";
+import { isAiProject, parseList } from "@/lib/content";
+import { getInformation, getProjects } from "@/lib/server/data";
 import type { Seo } from "@/types/seo-type";
+import { generateSlug } from "@/utils/utils";
 
 const information = await getInformation();
+const projects = await getProjects();
+
+const name = `${information.first_name} ${information.last_name ?? ""}`.trim();
+const href = (title: string) => `/project/${generateSlug(title)}`;
+const year = (d: string) => new Date(d).getUTCFullYear();
+
+const [featured, ...rest] = projects;
+const aiProjects = rest.filter((p) => isAiProject(p.skills));
+const webProjects = rest.filter((p) => !isAiProject(p.skills));
+const oldest = projects.at(-1);
+const skills = parseList(information.skills);
+const location = (information.location ?? "Switzerland")
+	.replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}/gu, "")
+	.trim();
+const firstSentence = (information.summary ?? "")
+	.replace(/\p{Regional_Indicator}/gu, "")
+	.split(/\r?\n|(?<=\.)\s/)[0]
+	?.replace(/\s+/g, " ")
+	.trim();
 
 const content: Seo = {
-	title: `${information.first_name} ${information.last_name} | ${information.role}`,
+	title: `${name} | ${information.role ?? "Software Engineer"}`,
 	description: `${information.summary}`,
 	image: SEO_PLACEHOLDER_IMAGE_URL,
 };
 ---
 
-<MainLayout content={content}>
-	<Hero information={information} />
-	<ProjectsList />
-	<Contact information={information} />
-</MainLayout>
+<SiteLayout content={content}>
+	<!-- Hero: contour map of an imaginary range, drifting -->
+	<section class="hero" aria-labelledby="intro">
+		<canvas class="hero-field" data-field aria-hidden="true"></canvas>
+		<div class="wrap hero-in">
+			<p class="hero-hello">
+				{information.image && <img src={information.image} alt="" width="30" height="30" />}
+				<span>Hi, I’m <strong>{information.first_name}</strong> · {information.role ?? "Software Engineer"}</span>
+			</p>
+			<h1 class="hero-title" id="intro">
+				<span class="line"><span style="--i:0">I build web apps</span></span>
+				<span class="line"><span style="--i:1">and <em>AI tools</em>.</span></span>
+			</h1>
+			<div class="hero-row">
+				<p class="hero-lead">{firstSentence}</p>
+				<div class="actions">
+					{information.email && <a class="btn btn--lg" href={`mailto:${information.email}`}>Email me</a>}
+					<a class="btn btn--lg btn--line" href="#work">See projects <span aria-hidden="true">↓</span></a>
+				</div>
+			</div>
+			<div class="hero-meta">
+				<dl>
+					<div><dt>Projects</dt><dd>{projects.length}</dd></div>
+					{oldest && <div><dt>Building since</dt><dd>{year(oldest.start_date)}</dd></div>}
+					<div><dt>Based in</dt><dd>{location}</dd></div>
+				</dl>
+				<p class="coords mono" aria-hidden="true">46.8° N · 8.2° E</p>
+			</div>
+		</div>
+	</section>
+
+	<div class="admin-edit"><EditAsAdmin href="/admin/information" client:idle /></div>
+
+	<!-- Latest project -->
+	{
+		featured && (
+			<section class="sec" id="work" aria-labelledby="latest">
+				<div class="head" data-reveal>
+					<p class="kicker">Latest</p>
+					<h2 id="latest">What I’m working on now</h2>
+					<p>My newest project, started in {year(featured.start_date)}.</p>
+				</div>
+				<ul class="cards">
+					<ProjectCard project={featured} lead />
+				</ul>
+			</section>
+		)
+	}
+
+	<!-- AI and LLM tools -->
+	{
+		aiProjects.length > 0 && (
+			<section class="sec" aria-labelledby="ai">
+				<div class="head" data-reveal>
+					<p class="kicker">AI and LLMs</p>
+					<h2 id="ai">Tools built on language models</h2>
+					<p>{aiProjects.length} projects: APIs, agents and data tooling.</p>
+				</div>
+				<ul class="cards cards--3">
+					{aiProjects.map((p, i) => <ProjectCard project={p} delay={i % 3} />)}
+				</ul>
+			</section>
+		)
+	}
+
+	<!-- Web apps and packages -->
+	{
+		webProjects.length > 0 && (
+			<section class="sec" aria-labelledby="web">
+				<div class="head" data-reveal>
+					<p class="kicker">Web</p>
+					<h2 id="web">Web apps and packages</h2>
+					<p>{webProjects.length} products, dashboards and libraries.</p>
+				</div>
+				<ul class="cards cards--3">
+					{webProjects.map((p, i) => <ProjectCard project={p} delay={i % 3} />)}
+				</ul>
+			</section>
+		)
+	}
+
+	<!-- Index -->
+	<section class="sec band--tint" aria-labelledby="index">
+		<div class="head" data-reveal>
+			<p class="kicker">Index</p>
+			<h2 id="index">Every project</h2>
+			<p>Newest first, with stack and links.</p>
+		</div>
+		<ul class="spec" data-reveal>
+			{
+				projects.map((p) => (
+					<li>
+						<span class="year">{year(p.start_date)}</span>
+						<span class="name"><a href={href(p.title)}>{p.title}</a></span>
+						<span class="stack">{parseList(p.skills).join(", ")}</span>
+						<span class="out"><ProjectLinks links={p.links} /></span>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<!-- Skills -->
+	{
+		skills.length > 0 && (
+			<section class="sec" aria-labelledby="stack">
+				<div class="head" data-reveal>
+					<p class="kicker">Stack</p>
+					<h2 id="stack" class="sr-only">What I work with</h2>
+				</div>
+				<p class="specimen" data-reveal>
+					{skills.map((s) => <span>{s}</span>)}
+				</p>
+				<p class="muted" data-reveal>The languages, frameworks and databases I use most.</p>
+			</section>
+		)
+	}
+
+	<!-- About -->
+	<section class="sec" aria-labelledby="about">
+		<div class="about-strip" data-reveal>
+			{information.image && <img class="portrait" src={information.image} alt={`Portrait of ${name}`} loading="lazy" decoding="async" width="1000" height="1000" />}
+			<div>
+				<p class="kicker" id="about">About</p>
+				{information.summary && <p class="lede prewrap">{information.summary}</p>}
+				<div class="actions">
+					<a class="btn btn--line" href="/about">More about me</a>
+					{information.resume && <a class="btn btn--line" href="/resume">Resume</a>}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Contact -->
+	<section class="sec" aria-labelledby="contact">
+		<div class="contact-panel" data-reveal>
+			<canvas data-field="soft" aria-hidden="true"></canvas>
+			<p class="kicker">Contact</p>
+			<h2 id="contact">Let’s build something.</h2>
+			<p class="muted">Email is the quickest way to reach me.</p>
+			{information.email && <CopyEmail email={information.email} />}
+			<dl class="contact-facts">
+				<div><dt>Based in</dt><dd>{location}</dd></div>
+				<div><dt>GitHub</dt><dd><a href="https://github.com/kevinagyeman" target="_blank" rel="noopener">kevinagyeman ↗</a></dd></div>
+				<div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/kevinagyeman/" target="_blank" rel="noopener">kevinagyeman ↗</a></dd></div>
+			</dl>
+		</div>
+	</section>
+</SiteLayout>

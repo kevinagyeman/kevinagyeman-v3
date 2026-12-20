@@ -1,0 +1,22 @@
+---
+/** Project screenshot shown whole (all four edges), optionally linked. */
+interface Props {
+	src: string | null | undefined;
+	alt: string;
+	href?: string;
+	eager?: boolean;
+}
+const { src, alt, href, eager = false } = Astro.props;
+const Tag = href ? "a" : "div";
+---
+
+<Tag class="shot" href={href} tabindex={href ? -1 : undefined} aria-hidden={href ? "true" : undefined}>
+	<img
+		src={src || "/placeholder.png"}
+		alt={href ? "" : alt}
+		loading={eager ? "eager" : "lazy"}
+		fetchpriority={eager ? "high" : undefined}
+		decoding="async"
+		onerror="this.onerror=null;this.src='/placeholder.png';"
+	/>
+</Tag>

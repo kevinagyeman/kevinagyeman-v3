@@ -1,19 +1,37 @@
 ---
-import Contact from "@/components/astro/Contact.astro";
+import EditAsAdmin from "@/components/EditAsAdmin";
+import CopyEmail from "@/components/site/CopyEmail.astro";
 import { SEO_PLACEHOLDER_IMAGE_URL } from "@/constants";
-import MainLayout from "@/layouts/main.astro";
+import SiteLayout from "@/layouts/site.astro";
 import { getInformation } from "@/lib/server/data";
 import type { Seo } from "@/types/seo-type";
 
 const information = await getInformation();
+const name = `${information.first_name} ${information.last_name ?? ""}`.trim();
 
 const content: Seo = {
-	title: `Contact | ${information.first_name} ${information.last_name}`,
+	title: `Contact | ${name}`,
 	description: `${information.summary}`,
 	image: SEO_PLACEHOLDER_IMAGE_URL,
 };
 ---
 
-<MainLayout content={content}>
-	<Contact information={information} />
-</MainLayout>
+<SiteLayout content={content}>
+	<header class="page-head">
+		<h1>Contact</h1>
+		<p class="summary">Email is the quickest way to reach me.</p>
+		<EditAsAdmin href="/admin/information" client:idle />
+	</header>
+	<section class="sec" style="padding-block-start: 0" aria-label="Contact details">
+		<div class="contact-panel">
+			<canvas data-field="soft" aria-hidden="true"></canvas>
+			{information.email && <CopyEmail email={information.email} />}
+			<dl class="contact-facts">
+				{information.location && <div><dt>Based in</dt><dd>{information.location}</dd></div>}
+				<div><dt>GitHub</dt><dd><a href="https://github.com/kevinagyeman" target="_blank" rel="noopener">kevinagyeman ↗</a></dd></div>
+				<div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/kevinagyeman/" target="_blank" rel="noopener">kevinagyeman ↗</a></dd></div>
+				{information.resume && <div><dt>Resume</dt><dd><a href="/resume">View resume</a></dd></div>}
+			</dl>
+		</div>
+	</section>
+</SiteLayout>

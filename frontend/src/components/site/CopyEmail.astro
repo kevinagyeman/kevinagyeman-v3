@@ -1,0 +1,33 @@
+---
+const { email } = Astro.props as { email: string };
+---
+
+<div class="copy-email" data-copy-email={email}>
+	<a class="contact-mail" href={`mailto:${email}`}>{email}</a>
+	<div class="actions" style="margin-block-start: 1rem">
+		<a class="btn" href={`mailto:${email}`}>Write an email</a>
+		<button class="btn btn--line" type="button" data-copy>Copy address</button>
+	</div>
+	<p class="copy-status" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>("[data-copy-email]")) {
+		const button = root.querySelector<HTMLButtonElement>("[data-copy]");
+		const status = root.querySelector<HTMLElement>(".copy-status");
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		button?.addEventListener("click", async () => {
+			const email = root.dataset.copyEmail ?? "";
+			try {
+				await navigator.clipboard.writeText(email);
+				if (status) status.textContent = "Address copied.";
+			} catch {
+				if (status) status.textContent = "Couldn’t copy. Select the address above instead.";
+			}
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				if (status) status.textContent = "";
+			}, 3000);
+		});
+	}
+</script>

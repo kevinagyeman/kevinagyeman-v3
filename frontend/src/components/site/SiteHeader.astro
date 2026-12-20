@@ -1,0 +1,57 @@
+---
+import LogoMark from "./LogoMark.astro";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [
+	{ name: "Work", href: "/#work" },
+	{ name: "About", href: "/about" },
+	{ name: "Resume", href: "/resume" },
+];
+const current = (href: string) => (path === href ? "page" : undefined);
+---
+
+<header class="site-header">
+	<nav data-ts-menu aria-label="Main">
+		<a href="/" rel="home"><LogoMark /><span class="brand-name">Kevin Agyeman</span></a>
+		{
+			links.map((l) => (
+				<a href={l.href} aria-current={current(l.href)}>
+					{l.name}
+				</a>
+			))
+		}
+		<a href="/contact" data-ts-keep aria-current={current("/contact")}>Contact</a>
+	</nav>
+	<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">
+		<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" /></svg>
+		<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
+	</button>
+</header>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+	const root = document.documentElement;
+	const sync = () => {
+		const dark = root.classList.contains("dark");
+		button?.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+	};
+	sync();
+	button?.addEventListener("click", () => {
+		const dark = root.classList.toggle("dark");
+		try {
+			localStorage.setItem("theme", dark ? "dark" : "light");
+		} catch {}
+		sync();
+	});
+	// Follow the system setting until the visitor picks one.
+	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+		let stored = null;
+		try {
+			stored = localStorage.getItem("theme");
+		} catch {}
+		if (!stored) {
+			root.classList.toggle("dark", e.matches);
+			sync();
+		}
+	});
+</script>

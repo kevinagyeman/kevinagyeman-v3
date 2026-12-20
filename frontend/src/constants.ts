@@ -1,7 +1,7 @@
 export const PROJECT_API_BASE_URL = "/api/projects";
 export const AUTH_API_BASE_URL = "/api/auth";
 export const INFORMATION_API_BASE_URL = "/api/information";
-export const SEO_PLACEHOLDER_IMAGE_URL = `${import.meta.env.PUBLIC_MEDIA_URL}/cover.png`;
+export const SEO_PLACEHOLDER_IMAGE_URL = "/cover.png";
 
 export const DASHBOARD_URL = "/admin/dashboard";
 

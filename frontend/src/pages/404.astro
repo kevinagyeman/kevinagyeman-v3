@@ -1,22 +1,14 @@
 ---
-import FullScreenWrapper from "@/components/FullScreenWrapper";
-import { Button } from "@/components/ui/button";
-import MainLayout from "@/layouts/main.astro";
+import SiteLayout from "@/layouts/site.astro";
 ---
 
-<MainLayout content={{ title: "Page not found" }}>
-	<FullScreenWrapper client:visible>
-		<div class="w-full max-w-xs text-center space-y-4">
-			<h1 class="text-9xl">404</h1>
-			<p class="text-muted-foreground">
-				Sorry, the page you are looking for does not exist or may have
-				been removed.
-			</p>
-			<div class="flex gap-3 justify-center">
-				<Button client:visible>
-					<a href="/">Homepage</a>
-				</Button>
-			</div>
+<SiteLayout content={{ title: "Page not found", description: "This page doesn’t exist.", image: "" }}>
+	<header class="page-head" style="min-block-size: 55svh; align-content: center">
+		<h1>This page doesn’t exist.</h1>
+		<p class="summary">It may have moved or been removed.</p>
+		<div class="actions">
+			<a class="ts-button" href="/">Go to the homepage</a>
+			<a class="ts-button ts-button--quiet" href="/#work">See projects</a>
 		</div>
-	</FullScreenWrapper>
-</MainLayout>
+	</header>
+</SiteLayout>

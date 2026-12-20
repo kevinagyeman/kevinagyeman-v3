@@ -16,7 +16,6 @@ Set these in `.env` locally and in the Vercel project settings:
 | `DATABASE_URL` | yes | `mysql://user:pass@host:3306/db?connection_limit=3&pool_timeout=10` |
 | `AUTH_SECRET` | yes | ≥32 random chars, e.g. `openssl rand -base64 48` |
 | `VERCEL_WEBHOOK_URL` | no | Deploy hook used by the dashboard "Redeploy" button |
-| `PUBLIC_MEDIA_URL` | no | Base URL for the default SEO cover image |
 
 ## Commands
 

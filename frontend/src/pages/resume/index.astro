@@ -1,66 +1,39 @@
 ---
 import { SEO_PLACEHOLDER_IMAGE_URL } from "@/constants";
-import MainLayout from "@/layouts/main.astro";
+import SiteLayout from "@/layouts/site.astro";
 import { getInformation } from "@/lib/server/data";
 import type { Seo } from "@/types/seo-type";
 
 const information = await getInformation();
-
-const resumeUrl =
-	typeof information.resume === "string" ? information.resume : null;
+const name = `${information.first_name} ${information.last_name ?? ""}`.trim();
+const resumeUrl = information.resume || null;
 
 const content: Seo = {
-	title: `Resume - ${information.first_name} ${information.last_name}`,
+	title: `Resume | ${name}`,
 	description: `${information.summary}`,
 	image: SEO_PLACEHOLDER_IMAGE_URL,
 };
 ---
 
-<MainLayout content={content}>
+<SiteLayout content={content}>
+	<header class="page-head">
+		<h1>Resume</h1>
+		{
+			resumeUrl ? (
+				<div class="actions">
+					<a class="ts-button" href={resumeUrl} download>Download PDF</a>
+					<a class="ts-button ts-button--quiet" href={resumeUrl} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+				</div>
+			) : (
+				<p class="summary">The resume isn’t available right now. Email me and I’ll send it.</p>
+			)
+		}
+	</header>
 	{
-    resumeUrl ? (
-      <div class="w-full h-screen flex flex-col">
-        {/* Desktop: iframe viewer, Mobile: embedded object with fallback */}
-        <div id="pdf-container" class="w-full flex-1 relative">
-          <iframe
-            id="pdf-iframe"
-            src={resumeUrl}
-            class="w-full h-full hidden md:block"
-            title="PDF Resume"
-          />
-          <object
-            id="pdf-object"
-            data={resumeUrl}
-            type="application/pdf"
-            class="w-full h-full md:hidden"
-            aria-label="PDF Resume"
-          />
-        </div>
-        <div class="text-center p-4 bg-gray-100 dark:bg-gray-800 flex gap-4 justify-center flex-wrap">
-          <a
-            href={resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-          >
-            Open in New Tab
-          </a>
-          <span class="text-gray-400">|</span>
-          <a
-            href={resumeUrl}
-            download
-            class="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-          >
-            Download PDF
-          </a>
-        </div>
-      </div>
-    ) : (
-      <div class="flex items-center justify-center h-screen">
-        <p class="text-center text-gray-600 dark:text-gray-400 text-lg">
-          Resume not available at the moment.
-        </p>
-      </div>
-    )
-  }
-</MainLayout>
+		resumeUrl && (
+			<section class="band band--tint" aria-label="Resume preview" style="padding-block-start: 0; background: transparent">
+				<iframe class="resume-frame" src={resumeUrl} title={`${name} resume (PDF)`} loading="lazy" />
+			</section>
+		)
+	}
+</SiteLayout>

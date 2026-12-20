@@ -1,0 +1,16 @@
+---
+import { parseList } from "@/lib/content";
+const { value, limit } = Astro.props as {
+	value: string | null | undefined;
+	limit?: number;
+};
+const items = parseList(value).slice(0, limit ?? Number.POSITIVE_INFINITY);
+---
+
+{
+	items.length > 0 && (
+		<ul class="tags" aria-label="Stack">
+			{items.map((t) => <li>{t}</li>)}
+		</ul>
+	)
+}

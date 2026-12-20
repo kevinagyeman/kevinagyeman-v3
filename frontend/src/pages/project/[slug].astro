@@ -1,62 +1,84 @@
 ---
-import Description from "@/components/astro/Description.astro";
-import ShortDescription from "@/components/astro/ShortDescription.astro";
-import Title from "@/components/astro/Title.astro";
-import DateDisplay from "@/components/DateDisplay";
 import EditAsAdmin from "@/components/EditAsAdmin";
-import Links from "@/components/Links";
-import Skills from "@/components/Skills";
-import MainLayout from "@/layouts/main.astro";
+import Period from "@/components/site/Period.astro";
+import LinkButtons from "@/components/site/LinkButtons.astro";
+import Tags from "@/components/site/Tags.astro";
+import Shot from "@/components/site/Shot.astro";
+import SiteLayout from "@/layouts/site.astro";
+import { parseList } from "@/lib/content";
 import { getProjects } from "@/lib/server/data";
+import type { ApiProject } from "@/lib/server/serializers";
 import type { Seo } from "@/types/seo-type";
 import { generateSlug } from "@/utils/utils";
 
 export async function getStaticPaths() {
 	const projects = await getProjects();
-
-	return projects.map((project) => ({
+	return projects.map((project, i) => ({
 		params: { slug: generateSlug(project.title) },
-		props: { project },
+		// Next = the following (older) project, wrapping to the newest.
+		props: { project, next: projects[(i + 1) % projects.length] },
 	}));
 }
 
-const { slug } = Astro.params;
-const { project } = Astro.props;
-
-if (!project) {
-	return Astro.redirect("/404");
-}
+const { project, next } = Astro.props as {
+	project: ApiProject;
+	next: ApiProject;
+};
+const skills = parseList(project.skills);
+const nextHref = `/project/${generateSlug(next.title)}`;
 
 const content: Seo = {
 	title: project.title,
-	description: `${project.short_description}`,
-	image: `${project.image}`,
+	description: `${project.short_description ?? ""}`,
+	image: project.image ?? undefined,
 };
 ---
 
-<MainLayout content={content}>
-  <div class="space-y-6 max-w-2xl mx-auto">
-    <EditAsAdmin href=`/admin/project/${project.id}` client:load />
-    <img
-      src={`${project.image}`}
-      alt="profile image"
-      class="w-full h-auto object-cover rounded-xl border"
-      style={{ aspectRatio: "16/9" }}
-      width="1200"
-      height="675"
-      decoding="async"
-      fetchpriority="high"
-      onerror="this.onerror=null; this.src='/placeholder.png';"
-    />
-    <Title content={project.title} />
-    <DateDisplay period={project} />
-    <ShortDescription content={project.short_description} />
-    {
-      project.skills && (
-        <Skills skillsString={project.skills} variant={"secondary"} />
-      )
-    }
-    {project.links && <Links linksString={project.links} />}
-    <Description content={project.description} />
-  </div>
-</MainLayout>
+<SiteLayout content={content}>
+	<article>
+		<header class="page-head">
+			<h1>{project.title}</h1>
+			{project.short_description && <p class="summary">{project.short_description}</p>}
+			<dl class="meta">
+				<div>
+					<dt>When</dt>
+					<dd><Period start={project.start_date} end={project.end_date} present={project.is_present_date} /></dd>
+				</div>
+				{skills.length > 0 && (
+					<div>
+						<dt>Stack</dt>
+						<dd><Tags value={project.skills} /></dd>
+					</div>
+				)}
+			</dl>
+			<LinkButtons links={project.links} size="md" />
+			<EditAsAdmin href={`/admin/project/${project.id}`} client:idle />
+		</header>
+
+		<div class="band" style="padding-block-start: 0">
+			<Shot src={project.image} alt={`${project.title} screenshot`} eager />
+		</div>
+
+		{
+			project.description?.trim() && (
+				<div class="band">
+					<div class="reading prewrap">{project.description.trim()}</div>
+				</div>
+			)
+		}
+	</article>
+
+	{
+		next.id !== project.id && (
+			<section class="band band--tint" aria-labelledby="next">
+				<div class="next">
+					<div>
+						<h2 id="next"><span class="muted">Next:</span> <a href={nextHref}>{next.title}</a></h2>
+						{next.short_description && <p class="muted" style="margin-block-start: 1rem">{next.short_description}</p>}
+					</div>
+					<Shot src={next.image} alt={`${next.title} screenshot`} href={nextHref} />
+				</div>
+			</section>
+		)
+	}
+</SiteLayout>
